@@ -1,0 +1,22 @@
+# Core dependencies
+openai>=1.0.0
+elevenlabs>=0.2.27
+python-dotenv>=1.0.0
+asyncio>=3.4.3
+aiofiles>=23.0.0
+requests>=2.31.0
+
+# Audio processing
+pyaudio>=0.2.11
+wave>=0.0.2
+pydub>=0.25.1
+speechrecognition>=3.10.0
+
+# Web framework (optional for API endpoints)
+fastapi>=0.104.0
+uvicorn>=0.24.0
+
+# Logging and utilities
+loguru>=0.7.0
+pydantic>=2.0.0
+typing-extensions>=4.8.0

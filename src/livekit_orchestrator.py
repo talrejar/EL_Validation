@@ -25,7 +25,7 @@ from livekit.api import LiveKitAPI
 from livekit.api.room_service import RoomService
 from livekit.rtc import Room, RemoteAudioTrack, LocalAudioTrack, AudioFrame
 import openai
-from elevenlabs import generate, Voice, VoiceSettings
+from elevenlabs import ElevenLabs, Voice, VoiceSettings
 from loguru import logger
 
 from .config import Config
@@ -78,6 +78,9 @@ class LiveKitVoiceOrchestrator:
         # OpenAI client for GPT-4o
         self.openai_client = openai.AsyncOpenAI(api_key=config.openai.api_key)
         
+        # ElevenLabs client for TTS
+        self.elevenlabs_client = ElevenLabs(api_key=config.elevenlabs.api_key)
+        
         # Voice Activity Detection
         self.vad = webrtcvad.Vad(3)  # Aggressiveness level 3 (most aggressive)
         self.vad_frame_duration = 30  # ms
@@ -96,6 +99,38 @@ class LiveKitVoiceOrchestrator:
         
         logger.info("LiveKit Voice Orchestrator initialized")
     
+    async def validate_connection(self) -> bool:
+        """Validate LiveKit server connection."""
+        try:
+            return await self.initialize_livekit()
+        except Exception as e:
+            logger.error(f"❌ LiveKit connection validation failed: {e}")
+            return False
+    
+    async def initialize_session(self):
+        """Initialize LiveKit session."""
+        if not self.current_session:
+            self.current_session = await self.create_voice_session("user", "automated-voice-chat")
+        return self.current_session
+    
+    async def start_audio_routing(self):
+        """Start audio routing for automated pipeline."""
+        await self._start_audio_input_processing()
+    
+    async def process_audio_chunk(self, audio_chunk: bytes):
+        """Process audio chunk through LiveKit."""
+        # This is a placeholder - implement as needed
+        pass
+    
+    async def get_status(self) -> Dict[str, Any]:
+        """Get LiveKit status."""
+        return await self.get_session_status()
+    
+    async def cleanup(self):
+        """Clean up LiveKit resources."""
+        if self.current_session:
+            await self.end_conversation()
+
     async def initialize_livekit(self) -> bool:
         """Initialize LiveKit API and services."""
         try:
@@ -283,15 +318,39 @@ class LiveKitVoiceOrchestrator:
     async def _process_user_speech(self, audio_buffer: List[np.ndarray]):
         """Process user speech using OpenAI GPT-4o real-time voice API."""
         logger.info("🔄 Processing user speech with OpenAI GPT-4o...")
+        logger.debug(f"📊 Audio buffer info: {len(audio_buffer)} chunks")
         
         if not self.current_session:
+            logger.warning("⚠️ No current session available")
             return
         
         self.current_session.state = ConversationState.PROCESSING
         
         try:
-            # Convert audio buffer to bytes
-            audio_data = np.concatenate(audio_buffer).tobytes()
+            # Convert audio buffer to bytes - handle empty or malformed arrays
+            if not audio_buffer or len(audio_buffer) == 0:
+                logger.warning("⚠️ Empty audio buffer received")
+                return
+            
+            # Filter out empty arrays and ensure consistent dimensions
+            valid_audio_chunks = []
+            for chunk in audio_buffer:
+                if isinstance(chunk, np.ndarray) and chunk.size > 0:
+                    # Flatten to 1D if needed
+                    chunk_flat = chunk.flatten()
+                    if len(chunk_flat) > 0:
+                        valid_audio_chunks.append(chunk_flat)
+            
+            if not valid_audio_chunks:
+                logger.warning("⚠️ No valid audio chunks found")
+                return
+            
+            # Concatenate valid chunks
+            audio_data = np.concatenate(valid_audio_chunks).tobytes()
+            
+            if len(audio_data) == 0:
+                logger.warning("⚠️ Empty audio data after processing")
+                return
             
             # Use OpenAI's real-time voice API (GPT-4o)
             response = await self.openai_client.audio.transcriptions.create(
@@ -376,7 +435,7 @@ class LiveKitVoiceOrchestrator:
             self.is_speaking = True
             
             # Generate speech with ElevenLabs
-            audio = generate(
+            audio = self.elevenlabs_client.generate(
                 text=text,
                 voice=Voice(
                     voice_id=self.config.elevenlabs.voice_id,
@@ -387,8 +446,7 @@ class LiveKitVoiceOrchestrator:
                         use_speaker_boost=True
                     )
                 ),
-                model="eleven_multilingual_v2",
-                stream=False
+                model="eleven_multilingual_v2"
             )
             
             # Play through LiveKit room (publish audio track)

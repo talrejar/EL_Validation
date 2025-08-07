@@ -17,7 +17,7 @@ class ElevenLabsAgent:
     def __init__(self, config: AppConfig):
         """Initialize the ElevenLabs Conversational AI agent."""
         self.config = config
-        self.base_url = config.elevenlabs.base_url + "/v1"
+        self.base_url = "https://api.elevenlabs.io/v1"
         self.agent_id: Optional[str] = None
         self.websocket: Optional[websockets.WebSocketServerProtocol] = None
         self.conversation_id: Optional[str] = None
@@ -453,7 +453,7 @@ class ElevenLabsAgent:
             
             async with httpx.AsyncClient() as client:
                 response = await client.get(
-                    f"{self.config.elevenlabs.base_url}/v1/convai/agents",
+                    "https://api.elevenlabs.io/v1/convai/agents",
                     headers=headers
                 )
                 

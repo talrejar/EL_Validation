@@ -27,6 +27,18 @@ class AudioManager:
         if hasattr(self, 'pyaudio'):
             self.pyaudio.terminate()
     
+    def cleanup(self):
+        """Clean up audio manager resources."""
+        try:
+            self.recording = False
+            if self.recording_thread and self.recording_thread.is_alive():
+                self.recording_thread.join(timeout=1.0)
+            if hasattr(self, 'pyaudio'):
+                self.pyaudio.terminate()
+            logger.info("Audio manager cleanup completed")
+        except Exception as e:
+            logger.error(f"Error during audio manager cleanup: {e}")
+    
     async def record_audio_stream(self, duration_seconds: Optional[int] = None) -> AsyncIterator[bytes]:
         """
         Record audio in streaming chunks.

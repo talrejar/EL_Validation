@@ -1,48 +1,30 @@
-# Voice AI Helpdesk System Dependencies
-# LiveKit + OpenAI 4o + ElevenLabs Integration
+# Automated Voice AI Pipeline Dependencies
+# STT → LiveKit → TTS → LLM → VAD Integration
 
-# Core AI APIs
-openai>=1.40.0              # OpenAI GPT-4o with real-time voice capabilities
-elevenlabs>=1.0.0           # ElevenLabs TTS API
+# AI/ML APIs
+openai==1.54.4              # GPT-4o LLM + Whisper STT
+elevenlabs==1.16.0          # Text-to-Speech synthesis
 
-# LiveKit Real-time Communication
-livekit>=0.10.0             # LiveKit Python SDK
-livekit-api>=0.5.0          # LiveKit API client
-livekit-protocol>=0.5.0     # LiveKit protocol definitions
+# LiveKit Real-time Audio
+livekit==0.17.7             # Real-time audio streaming
+livekit-api==0.17.5         # LiveKit server API
+livekit-agents==0.14.5      # Agent framework
 
-# Audio Processing & VAD
-pyaudio>=0.2.11             # Audio I/O
-webrtcvad>=2.0.10           # Voice Activity Detection
-numpy>=1.24.0               # Audio data processing
-soundfile>=0.12.1           # Audio file handling
-# Note: wave module is built-in to Python 3.x, no need to install
-pydub>=0.25.1               # Audio manipulation
+# Audio Processing
+PyAudio==0.2.14             # Audio I/O streaming
+webrtcvad==2.0.10           # Voice Activity Detection
+numpy==1.26.4               # Audio array processing
 
-# Real-time Communication
-websockets>=12.0            # WebSocket connections
-aiohttp>=3.9.0              # Async HTTP client
-asyncio>=3.4.3              # Async programming
-aiofiles>=23.0.0            # Async file operations
+# Async/WebSocket Support
+asyncio-mqtt==0.16.2        # Async messaging
+websockets==13.1            # WebSocket connections
+aiohttp==3.10.11            # Async HTTP client
 
-# Web Framework
-fastapi>=0.104.0            # REST API framework
-uvicorn>=0.24.0             # ASGI server
+# Configuration & Environment
+python-dotenv==1.0.1        # Environment variable loading
+pydantic==2.9.2             # Configuration validation
+pydantic-settings==2.6.0    # Settings management
 
-# Configuration & Utilities
-python-dotenv>=1.0.0        # Environment variables
-pydantic>=2.0.0             # Data validation
-pydantic-settings>=2.0.0    # Settings management
-loguru>=0.7.0               # Logging
-requests>=2.31.0            # HTTP requests
-typing-extensions>=4.8.0    # Type hints
-
-# Development & Testing
-pytest>=7.4.0              # Testing framework
-pytest-asyncio>=0.21.0     # Async testing
-black>=23.0.0               # Code formatting
-isort>=5.12.0               # Import sorting
-
-# Optional: Voice Quality Enhancement
-noisereduce>=3.0.0          # Noise reduction
-librosa>=0.10.0             # Audio analysis
-scipy>=1.11.0               # Scientific computing
+# Utilities
+loguru==0.7.2               # Enhanced logging
+tqdm==4.67.1                # Progress indicators
